@@ -159,7 +159,7 @@ details.br .lines{margin:6px 0 0;line-height:1.7}
 .pup:disabled{opacity:.35}
 
 /* overlays */
-#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
+#fx{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:60}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:61;transition:opacity .5s}
 .shieldfx{position:fixed;z-index:63;pointer-events:none;font-size:80px;line-height:1;animation:shield .9s ease-out forwards;filter:drop-shadow(0 0 18px #7fd3ff)}
 @keyframes shield{0%{transform:scale(0) translateY(60px)}25%{transform:scale(1.25)}40%{transform:scale(1) rotate(-8deg)}55%{transform:rotate(8deg)}80%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
@@ -409,7 +409,7 @@ function fitStage(){
 addEventListener('resize',fitStage); fitStage();
 // ===== FX =====
 const cv=$('#fx'), cx=cv.getContext('2d'); let parts=[], bolts=[], fxOn=false;
-function sizeCv(){ cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio; cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+function sizeCv(){ cv.style.width=innerWidth+"px"; cv.style.height=innerHeight+"px"; cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio; cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
 addEventListener('resize',sizeCv); sizeCv();
 function burst(x,y,color,n=18,spd=6){
   for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, s=Math.random()*spd+1;
