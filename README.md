@@ -6,6 +6,7 @@ Small browser games, served as a static site. No build step: every folder is pla
 | --- | --- |
 | [`snake-cubed/`](snake-cubed/) | **Snake³**: snake on the six faces of a cube, in isometric view. |
 | [`crunch/`](crunch/) | **Crunch**: a five-dice score challenge inspired by Farkle. Moved from the `Crunch-Game` repo. |
+| [`transpose/`](transpose/) | **Transpose**: drag terms across the equals to isolate a symbol in electrical formulas. |
 
 The root `index.html` is a landing page linking to each game. All links are relative, so the site works at any address.
 
