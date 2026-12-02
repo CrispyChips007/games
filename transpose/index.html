@@ -64,23 +64,32 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .eq b:nth-child(1){top:calc(50% - 7px)}.eq b:nth-child(2){top:calc(50% + 3px)}
 .eq i{display:none;position:absolute;width:4px;height:64%;left:calc(50% - 2px);top:18%;background:currentColor;border-radius:2px;transform:rotate(32deg)}
 .eq.ne{color:var(--bad)}.eq.ne i{display:block}
-#hopperRow{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:0;width:100%;height:118px}
-#hopper{position:relative;width:96px;height:104px;display:flex;flex-direction:column;align-items:center;z-index:2}
-#hopper .bin{width:96px;height:58px;background:linear-gradient(#3a4668,#26304a);clip-path:polygon(0 0,100% 0,68% 100%,32% 100%);display:flex;justify-content:center;padding-top:8px;transition:transform .15s}
-#hopper .bin::after{content:"";width:60px;height:8px;border-radius:4px;background:#11182a}
-#hopper.hot .bin{transform:scale(1.08);filter:drop-shadow(0 0 10px var(--accent))}
-#hopper.gulp .bin{animation:gulp .35s}
-@keyframes gulp{40%{transform:scaleY(.8) scaleX(1.1)}}
-#tog{position:relative;width:34px;height:46px;margin-top:-2px;border-radius:17px;background:#11182a;border:2px solid #44527a;cursor:pointer;touch-action:manipulation}
-#tog .lbl{position:absolute;left:0;right:0;text-align:center;font-weight:900;font-size:13px;color:#5d6a8c;pointer-events:none}
-#tog .lbl.p{top:1px}#tog .lbl.m{bottom:1px}
-#tog .knob{position:absolute;left:4px;width:22px;height:20px;border-radius:10px;background:var(--accent);transition:top .15s;display:flex;align-items:center;justify-content:center;font-weight:900;color:#111;font-size:16px;pointer-events:none}
-#tog.plus .knob{top:3px}#tog.minus .knob{top:19px}
-.chute{position:absolute;bottom:22px;width:86px;height:10px;background:#2a3550;border-radius:5px;z-index:1}
-#chuteL{right:calc(50% + 26px);transform:rotate(-24deg);transform-origin:right center}
-#chuteR{left:calc(50% + 26px);transform:rotate(24deg);transform-origin:left center}
-.cslot{position:absolute;bottom:0;width:88px;height:56px;display:flex;align-items:center;justify-content:center;gap:2px;border-radius:12px;border:2px dashed rgba(255,255,255,.12)}
-#slotL{right:calc(50% + 104px)}#slotR{left:calc(50% + 104px)}
+#hopperRow{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:104px}
+#disk{position:relative;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#34405f,#1a2238 70%);border:2px solid #44527a;box-shadow:0 6px 0 rgba(0,0,0,.35),inset 0 0 18px rgba(0,0,0,.5);z-index:2}
+#disk .ring{position:absolute;inset:0}
+#disk .ring span{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#7f8db3;animation:puls 2.4s ease-in-out infinite}
+#disk .ring span:nth-child(odd){color:#9fb0dd}
+#disk .ring span:nth-child(1){transform:rotate(0deg) translateY(-33px) rotate(-0deg);animation-delay:0.0s}#disk .ring span:nth-child(2){transform:rotate(45deg) translateY(-33px) rotate(-45deg);animation-delay:0.3s}#disk .ring span:nth-child(3){transform:rotate(90deg) translateY(-33px) rotate(-90deg);animation-delay:0.6s}#disk .ring span:nth-child(4){transform:rotate(135deg) translateY(-33px) rotate(-135deg);animation-delay:0.9s}#disk .ring span:nth-child(5){transform:rotate(180deg) translateY(-33px) rotate(-180deg);animation-delay:1.2s}#disk .ring span:nth-child(6){transform:rotate(225deg) translateY(-33px) rotate(-225deg);animation-delay:1.5s}#disk .ring span:nth-child(7){transform:rotate(270deg) translateY(-33px) rotate(-270deg);animation-delay:1.8s}#disk .ring span:nth-child(8){transform:rotate(315deg) translateY(-33px) rotate(-315deg);animation-delay:2.1s}
+@keyframes puls{50%{opacity:.25}}
+#disk .face{position:absolute;inset:18px;border-radius:50%;background:#11182a;display:flex;align-items:center;justify-content:center;--tile:22px;gap:1px;overflow:visible}
+#disk .face .op{font-size:16px}
+#disk .face>*{transform-origin:center}
+#disk.prev .face{box-shadow:0 0 0 2px var(--accent),0 0 14px var(--accent)}
+#disk.hot{transform:scale(1.08);filter:drop-shadow(0 0 12px var(--accent))}
+#disk.go .ring{animation:spin .25s linear 3}
+#disk.go .face{animation:spinf .75s ease-in}
+@keyframes spinf{100%{transform:rotate(720deg) scale(.2);opacity:0}}
+.cslot{position:absolute;top:50%;margin-top:-28px;width:96px;height:56px;display:flex;align-items:center;justify-content:center;gap:2px;border-radius:12px;border:2px dashed rgba(255,255,255,.12)}
+#slotL{right:calc(50% + 54px)}#slotR{left:calc(50% + 54px)}
+.cslot.fling .copy{animation:flingL .4s ease-out}#slotR.fling .copy{animation:flingR .4s ease-out}
+@keyframes flingL{0%{transform:translateX(90px) scale(.3) rotate(200deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes flingR{0%{transform:translateX(-90px) scale(.3) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}
+.sel{outline:3px solid var(--accent);outline-offset:2px;border-radius:12px;animation:selp .35s ease-out}
+@keyframes selp{0%{outline-offset:8px;outline-color:transparent}}
+.grp.lifted,.op.lifted{opacity:.25}
+.grp.bare>.paren{display:none}
+.mk{position:absolute;width:calc(var(--tile)*.9);height:calc(var(--tile)*.9);margin:calc(var(--tile)*-.45);border:2px dashed rgba(255,210,63,.55);border-radius:10px;pointer-events:none;z-index:3;transition:transform .1s,background .1s}
+.mk.on{background:rgba(255,210,63,.35);border-style:solid;transform:scale(1.15)}
 .copy{display:flex;align-items:center;gap:2px;touch-action:none;cursor:grab;--tile:40px;animation:slide .35s ease-out}
 .copy .op{font-size:26px}
 @keyframes slide{0%{transform:translateY(-30px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
@@ -201,8 +210,8 @@ details.br .lines{margin:6px 0 0;line-height:1.7}
       <g stroke="#ffd23f" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" fill="none" marker-start="url(#ah)" marker-end="url(#ah)"></g></svg>
     <div class="eq"><b></b><b></b><i></i></div>
   </div>
-  <div id="hopperRow"><div class="cslot" id="slotL"></div><div class="chute" id="chuteL"></div><div class="chute" id="chuteR"></div>
-    <div id="hopper"><div class="bin"></div><div id="tog" class="minus"><span class="lbl p">+</span><span class="lbl m">−</span><div class="knob">−</div></div></div>
+  <div id="hopperRow"><div class="cslot" id="slotL"></div>
+    <div id="disk"><div class="ring"><span>+</span><span>−</span><span>+</span><span>−</span><span>+</span><span>−</span><span>+</span><span>−</span></div><div class="face"></div></div>
     <div class="cslot" id="slotR"></div></div></div>
   <div id="panel"><div id="pups"></div>
   <div id="ctl"><button class="hbtn" id="reset">↺ Restart</button><button class="hbtn" id="mute">🔊</button></div></div>
@@ -444,12 +453,12 @@ function tileHTML(t,attrs){ const S=SYMBOLS[t.s]||{l:t.s}; const tg=t.s===LEVELS
   return `<div class="tile${tg}" data-id="${t.id}" ${attrs} style="--c:${col(t.s)}">${S.l}</div>`; }
 const ONE='<div class="one">1</div>';
 // a factor: a tile, or a bracket you grab by its brackets
-function fHTML(F,f,attrs,ing){
-  if(F.g) return `<span class="grp" ${ing?'data-ing="1"':''} data-side="${f}" data-fid="${F.id}" ${attrs}><span class="paren">(</span>${F.g.map((t,i)=>inlineTerm(t,i,f,attrs,true)).join('')}<span class="paren">)</span></span>`;
+function fHTML(F,f,attrs,ing,alone){
+  if(F.g) return `<span class="grp${alone?' bare':''}" ${ing?'data-ing="1"':''} data-side="${f}" data-fid="${F.id}" ${attrs}><span class="paren">(</span>${F.g.map((t,i)=>inlineTerm(t,i,f,attrs,true)).join('')}<span class="paren">)</span></span>`;
   return tileHTML(F,`data-side="${f}" data-fid="${F.id}" ${attrs} ${ing?'data-ing="1"':''}`);
 }
 const opHTML=(t,i)=>(i===0&&t.sign>0)?'':`<span class="op">${t.sign<0?'−':'+'}</span>`;
-function rowHTML(fs,f,attrs,ing){ return fs.map(F=>fHTML(F,f,attrs,ing)).join(''); }
+function rowHTML(fs,f,attrs,ing){ return fs.map(F=>fHTML(F,f,attrs,ing,fs.length===1)).join(''); }
 function inlineTerm(t,i,f,attrs,ing){
   const num=t.num.length?rowHTML(t.num,f,attrs,ing):ONE;
   const body=t.den.length?`<span class="mini"><span class="mrow">${num}</span><span class="mbar"></span><span class="mrow">${rowHTML(t.den,f,attrs,ing)}</span></span>`:num;
@@ -557,7 +566,7 @@ function startLevel(i){
   G.colors={}; let ci=0; for(const m of (L.L+' '+L.R).matchAll(/[^\s()+\-\/]+/g)){ const k=m[0]; if(k!=='1'&&!(k in G.colors)) G.colors[k]=PALETTE[ci++%PALETTE.length]; }
   G.lives=LIVES; G.moves=0; G.levelPts=0; G.errors=0; G.locked=false;
   G.combo=G.carryCombo||0; G.carryCombo=0;
-  G.active.boost=false; G.active.streak=false; G.copies=null; G.tog=G.tog||-1; setTog();
+  G.active.boost=false; G.active.streak=false; G.copies=null; diskIdle();
   const s=solve(G.st,L.target); G.par=s?s.dist:1; G.dist=G.par; G.path=s?s.path:[G.st];
   document.documentElement.style.setProperty('--grid',L.grid);
   const S=SYMBOLS[L.target];
@@ -576,54 +585,106 @@ function renderLevels(){
 }
 
 // ===== DRAG =====
-let D=null;
-function setTog(){ const t=$('#tog'); t.className=G.tog>0?'plus':'minus'; t.querySelector('.knob').textContent=G.tog>0?'+':'−'; }
-$('#tog').addEventListener('click',()=>{ if(G.locked) return; G.tog=-G.tog; setTog(); sfx.pick(); });
+let D=null, P=null;
+const HOLD=380;
 $('#hopperRow').addEventListener('pointerdown',e=>{
-  if(G.locked||D) return; const h=e.target.closest('.copy'); if(!h) return; e.preventDefault();
-  startDrag(e,h,h,'copy',other(h.dataset.copy));
+  if(G.locked||D||P) return; const h=e.target.closest('.copy'); if(!h) return; e.preventDefault();
+  startDrag(e,{act:'copy',els:[h],src:h},other(h.dataset.copy));
 });
+// what a press can grab, smallest first: tile, then each bracket around it, then its whole term
+function grabLevels(h){
+  const f=h.dataset.side, ti=+h.dataset.term, t=G.st[f].terms[ti], lv=[];
+  let el=h;
+  while(el){ lv.push({act:el.dataset.ing?'ing':'factor',els:[el],src:el,f,ti});
+    const g=el.parentElement&&el.parentElement.closest('.grp'); el=g&&$('#board').contains(g)?g:null; }
+  const top=lv[lv.length-1], nf=t?t.num.length+t.den.length:0;
+  if(t){ if(top.act==='factor'&&nf===1) top.term=true;
+    else lv.push({act:'term',term:true,f,ti,els:[...$('#board').querySelectorAll(`[data-side="${f}"][data-term="${ti}"]:not([data-act])`)].filter(x=>!x.parentElement.closest(`[data-side="${f}"][data-term="${ti}"]:not([data-act])`))}); }
+  return lv;
+}
+function markSel(){ document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); if(P) P.lv[P.i].els.forEach(x=>x.classList.add('sel')); }
+function endPress(){ if(!P) return; clearInterval(P.iv); removeEventListener('pointermove',pressMove); removeEventListener('pointerup',pressUp); removeEventListener('pointercancel',pressUp); P=null; markSel(); }
+function pressMove(e){ if(!P) return; if(Math.hypot(e.clientX-P.x,e.clientY-P.y)<7) return;
+  const sel=P.lv[P.i], from=P.from; endPress(); startDrag(e,sel,from); }
+function pressUp(){ endPress(); }
 $('#board').addEventListener('pointerdown',e=>{
-  if(G.locked||D) return;
+  if(G.locked||D||P) return;
   const h=e.target.closest('[data-side]'); if(!h) return;
   e.preventDefault();
-  const act=h.dataset.act||(h.dataset.ing?'ing':'factor');
-  const src=h;
-  startDrag(e,h,src,act,h.dataset.side);
+  if(h.dataset.act==='neg'){ startDrag(e,{act:'neg',els:[h],src:h},h.dataset.side); return; }
+  const lv=grabLevels(h);
+  P={x:e.clientX,y:e.clientY,lv,i:0,from:h.dataset.side,
+     iv:setInterval(()=>{ if(P.i<P.lv.length-1){ P.i++; markSel(); sfx.pick(); navigator.vibrate&&navigator.vibrate(8); } },HOLD)};
+  markSel();
+  addEventListener('pointermove',pressMove); addEventListener('pointerup',pressUp); addEventListener('pointercancel',pressUp);
 });
-function startDrag(e,h,src,act,from){
-  const r=src.getBoundingClientRect();
-  const ghost=src.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('hint','pop','charged');
-  ghost.querySelectorAll('.hint').forEach(x=>x.classList.remove('hint'));
-  ghost.style.setProperty('--tile',getComputedStyle(src).getPropertyValue('--tile')); ghost.style.left=r.left+'px'; ghost.style.top=r.top+'px'; ghost.style.width=(r.width/S)+'px'; ghost.style.height=(r.height/S)+'px'; ghost.style.transform=`scale(${S*1.1})`; ghost.style.animation='none';
-  if(!ghost.classList.contains('tile')){ ghost.style.display='flex'; ghost.style.alignItems='center'; ghost.style.gap='3px'; }
-  document.body.appendChild(ghost); src.classList.add('lifted');
-  D={h,src,ghost,act,ox:e.clientX-r.left,oy:e.clientY-r.top,r,from};
+function unionRect(els){ let l=1e9,t=1e9,r=-1e9,b=-1e9; els.forEach(x=>{ const q=x.getBoundingClientRect(); if(!q.width) return; l=Math.min(l,q.left); t=Math.min(t,q.top); r=Math.max(r,q.right); b=Math.max(b,q.bottom); }); return {left:l,top:t,width:r-l,height:b-t}; }
+function startDrag(e,sel,from){
+  const r=unionRect(sel.els); let ghost;
+  if(sel.act==='term'){
+    const t=G.st[sel.f].terms[sel.ti];
+    ghost=document.createElement('div'); ghost.className='ghost';
+    ghost.innerHTML=(t.sign<0?'<span class="op">−</span>':'')+inlineTerm({...t,sign:1},0,'','',true);
+    ghost.style.cssText=`display:flex;align-items:center;gap:3px;--tile:${getComputedStyle($('#board')).getPropertyValue('--tile')}`;
+  } else {
+    const src=sel.src; ghost=src.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('hint','pop','charged','sel','bare');
+    ghost.querySelectorAll('.hint,.sel').forEach(x=>x.classList.remove('hint','sel'));
+    ghost.style.setProperty('--tile',getComputedStyle(src).getPropertyValue('--tile')); ghost.style.width=(r.width/S)+'px'; ghost.style.height=(r.height/S)+'px';
+    if(!ghost.classList.contains('tile')){ ghost.style.display='flex'; ghost.style.alignItems='center'; ghost.style.gap='3px'; }
+  }
+  ghost.style.left=r.left+'px'; ghost.style.top=r.top+'px'; ghost.style.transform=`scale(${S*1.1})`; ghost.style.animation='none';
+  document.body.appendChild(ghost); sel.els.forEach(x=>x.classList.add('lifted'));
+  D={sel,h:sel.src||sel.els[0],els:sel.els,ghost,act:sel.act,ox:e.clientX-r.left,oy:e.clientY-r.top,r,from};
+  if(sel.act==='copy') showMarkers(); else if(!G.copies) diskPreview(sel);
   sfx.pick();
   addEventListener('pointermove',onMove); addEventListener('pointerup',onUp); addEventListener('pointercancel',onUp);
 }
+// the disk shows what it will make from the grabbed piece
+function diskTerm(sel){ return sel&&sel.term?G.st[sel.f].terms[sel.ti]:null; }
+function diskPreview(sel){ const t=diskTerm(sel), fc=$('#disk .face');
+  if(!t){ fc.innerHTML='<span class="op" style="color:var(--dim)">?</span>'; $('#disk').classList.remove('prev'); return; }
+  fc.innerHTML=copyHTML({sign:-t.sign,term:t}); $('#disk').classList.add('prev'); }
+function diskIdle(){ $('#disk .face').innerHTML=''; $('#disk').classList.remove('prev','hot'); }
+// drop positions for a copy: top, beside, bottom of each open side
+function showMarkers(){
+  const b=$('#board'), tile=parseFloat(getComputedStyle(b).getPropertyValue('--tile')), br=b.getBoundingClientRect(), cy=b.offsetHeight/2, out=[];
+  for(const f of ['L','R']){ if(G.copies.placed[f]) continue;
+    const els=[...$('#q'+f+'T').children,...$('#q'+f+'B').children];
+    const u=unionRect(els), q=$('#q'+f+'T');
+    let x=f==='L'?(u.left-br.left)/S-tile*.75:(u.left+u.width-br.left)/S+tile*.75;
+    x=Math.max(q.offsetLeft+tile*.5,Math.min(q.offsetLeft+q.offsetWidth-tile*.5,x));
+    [['top',cy-tile*.95],['mid',cy],['bot',cy+tile*.95]].forEach(([z,y])=>out.push(`<div class="mk" data-f="${f}" data-z="${z}" style="left:${x}px;top:${y}px"></div>`));
+  }
+  $('#bars').insertAdjacentHTML('beforeend',out.join(''));
+}
+function hideMarkers(){ document.querySelectorAll('.mk').forEach(x=>x.remove()); }
+function zoneAt(e){ let best=null, bd=1e9;
+  document.querySelectorAll('.mk').forEach(m=>{ const q=m.getBoundingClientRect(), d=Math.hypot(e.clientX-(q.left+q.width/2),e.clientY-(q.top+q.height/2)); if(d<bd){ bd=d; best=m; } });
+  const tile=parseFloat(getComputedStyle($('#board')).getPropertyValue('--tile'))*S;
+  return best&&bd<tile*1.6?best:null; }
 const inRect=(x,y,r,p=0)=>x>=r.left-p&&x<=r.right+p&&y>=r.top-p&&y<=r.bottom+p;
 function target(e){
   const eq=center($('.eq')), to=other(D.from);
-  if(inRect(e.clientX,e.clientY,$('#hopper').getBoundingClientRect(),14)) return {over:false,to,row:null,hop:true};
+  if(inRect(e.clientX,e.clientY,$('#disk').getBoundingClientRect(),14)) return {over:false,to,row:null,hop:true};
   const onBoard=inRect(e.clientX,e.clientY,$('#board').getBoundingClientRect(),10);
-  if(D.act==='copy'){ const side=e.clientX<eq[0]?'L':'R'; return {over:onBoard&&!G.copies.placed[side],to:side,row:e.clientY<eq[1]?'top':'bot'}; }
+  if(D.act==='copy'){ const m=zoneAt(e); return m?{over:true,to:m.dataset.f,zone:m.dataset.z,mk:m}:{over:false}; }
   const over=(to==='R')?e.clientX>eq[0]:e.clientX<eq[0];
   const row=e.clientY<eq[1]?'top':'bot';
   return {over:over&&onBoard,to,row,same:!over&&onBoard};
 }
-function clearHot(){ document.querySelectorAll('.q.hot,#hopper.hot').forEach(x=>x.classList.remove('hot')); }
+function clearHot(){ document.querySelectorAll('.q.hot,#disk.hot,.mk.on').forEach(x=>x.classList.remove('hot','on')); }
 function onMove(e){
   if(!D) return;
   D.ghost.style.left=(e.clientX-D.ox)+'px'; D.ghost.style.top=(e.clientY-D.oy)+'px';
   const t=target(e); clearHot();
-  if(t.hop) $('#hopper').classList.add('hot');
-  else if(t.over) $('#q'+t.to+((D.act==='factor'||D.act==='copy')&&t.row==='bot'?'B':'T')).classList.add('hot');
+  if(t.hop) $('#disk').classList.add('hot');
+  else if(t.mk) t.mk.classList.add('on');
+  else if(t.over&&D.act!=='term') $('#q'+t.to+(D.act==='factor'&&t.row==='bot'?'B':'T')).classList.add('hot');
 }
 function snapBack(cb){
-  const d=D;
+  const d=D; if(!G.copies) diskIdle(); hideMarkers();
   d.ghost.classList.add('back'); d.ghost.style.left=d.r.left+'px'; d.ghost.style.top=d.r.top+'px'; d.ghost.style.transform=`scale(${S})`;
-  setTimeout(()=>{ d.ghost.remove(); d.src.classList.remove('lifted'); D=null; cb&&cb(); },260);
+  setTimeout(()=>{ d.ghost.remove(); d.els.forEach(x=>x.classList.remove('lifted')); D=null; cb&&cb(); },260);
 }
 function onUp(e){
   removeEventListener('pointermove',onMove); removeEventListener('pointerup',onUp); removeEventListener('pointercancel',onUp);
@@ -631,39 +692,40 @@ function onUp(e){
   const t=target(e); clearHot();
   const h=D.h; let mv;
   if(D.act==='copy') return dropCopy(t,e);
-  if(t.hop) return feedHopper(e);
-  if(D.act==='term'||G.copies&&!pendingOf(G.st)){ snapBack(); return; }
-  else {
-    if(t.same && D.act==='factor' && h.dataset.row){ const from=h.dataset.row==='num'?'top':'bot'; if(t.row!==from){ wrong({msg:''},e); return; } }
-    if(D.act==='ing'){ if(t.over) wrong({msg:''},e); else snapBack(); return; }
-    if(!t.over){ snapBack(); return; }
-    if(D.act==='neg') mv={kind:'neg',from:D.from,term:0};
-    else {
-      mv={kind:'factor',from:D.from,fid:h.dataset.fid,toRow:t.row};
-    }
-  }
+  if(t.hop) return feedDisk(e);
+  if(G.copies){ snapBack(); return; }
+  if(D.act==='term'){ snapBack(); return; }
+  if(t.same && D.act==='factor' && h.dataset.row){ const from=h.dataset.row==='num'?'top':'bot'; if(t.row!==from){ diskIdle(); wrong({msg:''},e); return; } }
+  if(D.act==='ing'){ if(t.over){ diskIdle(); wrong({msg:''},e); } else snapBack(); return; }
+  if(!t.over){ snapBack(); return; }
+  diskIdle();
+  if(D.act==='neg') mv={kind:'neg',from:D.from,term:0};
+  else mv={kind:'factor',from:D.from,fid:h.dataset.fid,toRow:t.row};
   const res=applyMove(G.st,mv);
   if(res.ok) good(res,e);
   else if(res.wrong) wrong(res,e);
   else { msg(res.msg); snapBack(); }
 }
-function feedHopper(e){
-  const h=D.h, f=h.dataset.side;
-  if(G.copies||pendingOf(G.st)||h.dataset.ing||h.dataset.term===undefined||!G.st[f].terms[+h.dataset.term]){ snapBack(); return; }
-  const t=G.st[f].terms[+h.dataset.term];
-  const d=D; D=null; d.ghost.remove(); d.src.classList.remove('lifted');
-  G.copies={sign:G.tog,term:cloneTerm(t,1),placed:{L:false,R:false},used:{L:false,R:false}};
-  const hp=$('#hopper'); hp.classList.remove('gulp'); void hp.offsetWidth; hp.classList.add('gulp'); sfx.pop();
-  setTimeout(()=>{ renderSlots(); sfx.pick(); },180);
+function feedDisk(e){
+  if(G.copies||pendingOf(G.st)){ snapBack(); return; }
+  const t=diskTerm(D.sel);
+  if(!t){ diskIdle(); wrong({msg:''},e); return; }
+  const d=D; D=null; d.ghost.remove(); d.els.forEach(x=>x.classList.remove('lifted'));
+  G.copies={sign:-t.sign,term:cloneTerm(t,1),placed:{L:false,R:false},used:{L:false,R:false}};
+  const dk=$('#disk'); dk.classList.remove('go','hot'); void dk.offsetWidth; dk.classList.add('go'); sfx.pop();
+  setTimeout(()=>{ dk.classList.remove('go'); diskIdle(); ['L','R'].forEach(f=>$('#slot'+f).classList.add('fling')); renderSlots(); sfx.pick(); setTimeout(()=>['L','R'].forEach(f=>$('#slot'+f).classList.remove('fling')),450); },750);
 }
 function dropCopy(t,e){
-  const slot=D.h.dataset.copy, f=t.to, c=G.copies;
-  if(t.hop && !c.placed.L && !c.placed.R){ const d=D; D=null; d.ghost.remove(); G.copies=null; renderSlots(); sfx.pop(); return; }
+  const slot=D.h.dataset.copy, c=G.copies;
+  if(t.hop && !c.placed.L && !c.placed.R){ hideMarkers(); const d=D; D=null; d.ghost.remove(); G.copies=null; renderSlots(); sfx.pop(); return; }
   if(!t.over){ snapBack(); return; }
-  if(t.row==='bot'){ wrong({msg:''},e); return; }
+  const f=t.to, sd=G.st[f], frac=sd.terms.some(x=>x.den.length);
+  hideMarkers();
+  if(t.zone==='bot'||(t.zone==='top'&&frac)){ wrong({msg:''},e); return; }
   const d=D; D=null; d.ghost.remove();
-  c.placed[f]=true; c.used[slot]=true; const nt=cloneTerm(c.term,c.sign); nt.pend=true; G.st[f].terms.push(nt);
-  normalize(G.st[f]); render(); sfx.pick();
+  c.placed[f]=true; c.used[slot]=true; const nt=cloneTerm(c.term,c.sign); nt.pend=true;
+  if(f==='L') sd.terms.unshift(nt); else sd.terms.push(nt);
+  normalize(sd); render(); sfx.pick();
   if(c.placed.L&&c.placed.R){
     G.locked=true; $('.eq').classList.remove('ne');
     setTimeout(()=>finishAdd(e),650);
@@ -773,7 +835,7 @@ $('#pups').addEventListener('click',e=>{
     const s=solve(G.st,LEVELS[G.lvl].target);
     if(!s||!s.first){ msg('No path from here. Try Restart.','bad'); return; }
     G.inv.hint--; const f=s.first;
-    const sel=f.kind==='factor'?`[data-fid="${f.fid}"]`:f.kind==='add'?`[data-side="${f.from}"][data-term="${f.ti}"]:not([data-ing]), #tog`:`[data-act="neg"][data-side="${f.from}"]`;
+    const sel=f.kind==='factor'?`[data-fid="${f.fid}"]`:f.kind==='add'?`[data-side="${f.from}"][data-term="${f.ti}"]:not([data-ing]), #disk`:`[data-act="neg"][data-side="${f.from}"]`;
     document.querySelectorAll(sel).forEach(x=>x.classList.add('hint'));
     msg('💡 Move the glowing '+(f.kind==='term'?'block':'tile')+'. Where it lands is up to you.');
   }
