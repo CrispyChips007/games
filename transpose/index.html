@@ -67,19 +67,32 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #hopperRow{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:104px}
 #disk{position:relative;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#34405f,#1a2238 70%);border:2px solid #44527a;box-shadow:0 6px 0 rgba(0,0,0,.35),inset 0 0 18px rgba(0,0,0,.5);z-index:2}
 #disk .ring{position:absolute;inset:0}
-#disk .ring span{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#7f8db3;animation:puls 2.4s ease-in-out infinite}
-#disk .ring span:nth-child(odd){color:#9fb0dd}
-#disk .ring span:nth-child(1){transform:rotate(0deg) translateY(-33px) rotate(-0deg);animation-delay:0.0s}#disk .ring span:nth-child(2){transform:rotate(45deg) translateY(-33px) rotate(-45deg);animation-delay:0.3s}#disk .ring span:nth-child(3){transform:rotate(90deg) translateY(-33px) rotate(-90deg);animation-delay:0.6s}#disk .ring span:nth-child(4){transform:rotate(135deg) translateY(-33px) rotate(-135deg);animation-delay:0.9s}#disk .ring span:nth-child(5){transform:rotate(180deg) translateY(-33px) rotate(-180deg);animation-delay:1.2s}#disk .ring span:nth-child(6){transform:rotate(225deg) translateY(-33px) rotate(-225deg);animation-delay:1.5s}#disk .ring span:nth-child(7){transform:rotate(270deg) translateY(-33px) rotate(-270deg);animation-delay:1.8s}#disk .ring span:nth-child(8){transform:rotate(315deg) translateY(-33px) rotate(-315deg);animation-delay:2.1s}
-@keyframes puls{50%{opacity:.25}}
+#disk{perspective:300px}
+#disk .ring{pointer-events:none;z-index:1}
+#disk .ring span{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;font-family:Georgia,serif;color:#bfe9ff;opacity:0;text-shadow:0 0 8px #7fd3ff;animation:emerge 4.8s ease-out infinite}
+#disk .ring span:nth-child(1){--x:-14px;--y:-16px;animation-delay:0.0s}
+#disk .ring span:nth-child(2){--x:15px;--y:-12px;animation-delay:0.6s}
+#disk .ring span:nth-child(3){--x:-4px;--y:16px;animation-delay:1.2s}
+#disk .ring span:nth-child(4){--x:18px;--y:10px;animation-delay:1.8s}
+#disk .ring span:nth-child(5){--x:-18px;--y:6px;animation-delay:2.4s}
+#disk .ring span:nth-child(6){--x:6px;--y:-20px;animation-delay:3.0s}
+#disk .ring span:nth-child(7){--x:12px;--y:18px;animation-delay:3.6s}
+#disk .ring span:nth-child(8){--x:-12px;--y:-4px;animation-delay:4.2s}
+@keyframes emerge{0%{opacity:0;transform:translate(0,0) scale(.2)}30%{opacity:.75}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.5)}}
+#disk.prev .ring,#disk.go .ring{opacity:0}
 #disk .face{position:absolute;inset:18px;border-radius:50%;background:#11182a;display:flex;align-items:center;justify-content:center;--tile:22px;gap:1px;overflow:visible}
 #disk .face .op{font-size:16px}
 #disk .face>*{transform-origin:center}
 #disk.prev .face{box-shadow:0 0 0 2px var(--accent),0 0 14px var(--accent)}
 #disk.hot{transform:scale(1.08);filter:drop-shadow(0 0 12px var(--accent))}
-#disk.go .ring{animation:spin .25s linear 3}
-#disk.go .face{animation:spinf .75s ease-in}
-@keyframes spinf{100%{transform:rotate(720deg) scale(.2);opacity:0}}
-.cslot{position:absolute;top:50%;margin-top:-28px;width:96px;height:56px;display:flex;align-items:center;justify-content:center;gap:2px;border-radius:12px;border:2px dashed rgba(255,255,255,.12)}
+#disk.go{animation:coin .75s cubic-bezier(.3,0,.6,1)}
+@keyframes coin{0%{transform:rotateY(0)}100%{transform:rotateY(1440deg)}}
+#disk.go .face>*{animation:fadeo .75s ease-in forwards}
+@keyframes fadeo{100%{opacity:0;transform:scale(.3)}}
+.blank{display:block;width:calc(var(--tile)*.8);height:calc(var(--tile)*.55);border:1.5px dashed rgba(255,255,255,.3);border-radius:4px}
+.pv{display:flex;align-items:center;gap:1px;animation:rise .3s ease-out}
+@keyframes rise{0%{transform:scale(.2);opacity:0}}
+.cslot{position:absolute;top:50%;margin-top:-40px;width:96px;height:80px;display:flex;align-items:center;justify-content:center;gap:2px;border-radius:12px;border:2px dashed rgba(255,255,255,.12)}
 #slotL{right:calc(50% + 54px)}#slotR{left:calc(50% + 54px)}
 .cslot.fling .copy{animation:flingL .4s ease-out}#slotR.fling .copy{animation:flingR .4s ease-out}
 @keyframes flingL{0%{transform:translateX(90px) scale(.3) rotate(200deg);opacity:0}100%{transform:none;opacity:1}}
@@ -90,7 +103,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .grp.bare>.paren{display:none}
 .mk{position:absolute;width:calc(var(--tile)*.9);height:calc(var(--tile)*.9);margin:calc(var(--tile)*-.45);border:2px dashed rgba(255,210,63,.55);border-radius:10px;pointer-events:none;z-index:3;transition:transform .1s,background .1s}
 .mk.on{background:rgba(255,210,63,.35);border-style:solid;transform:scale(1.15)}
-.copy{display:flex;align-items:center;gap:2px;touch-action:none;cursor:grab;--tile:40px;animation:slide .35s ease-out}
+.copy{display:flex;align-items:center;gap:2px;touch-action:none;cursor:grab;--tile:36px;animation:slide .35s ease-out}
 .copy .op{font-size:26px}
 @keyframes slide{0%{transform:translateY(-30px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
 .grp{display:inline-flex;align-items:center;gap:3px;touch-action:none;cursor:grab;border-radius:10px}
@@ -104,9 +117,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .mini .mbar{height:3px;align-self:stretch;background:var(--ink);margin:3px 0;border-radius:2px}
 .op{font-family:Georgia,serif;font-weight:700;font-size:calc(var(--tile)*.6);color:var(--ink);padding:0 2px;line-height:1}
 .op.negop{cursor:grab;touch-action:none}
-.term.pend{animation:pendg 1s infinite;border-radius:10px}
+.term.pend,.tile.pend,.grp.pend{animation:pendg 1s infinite;border-radius:10px}
 @keyframes pendg{50%{box-shadow:0 0 0 3px rgba(255,77,94,.6)}}
-.term.charged{animation:charge .12s infinite;filter:drop-shadow(0 0 8px #7fd3ff)}
+.term.charged,.tile.charged,.grp.charged{animation:charge .12s infinite;filter:drop-shadow(0 0 8px #7fd3ff)}
 @keyframes charge{25%{transform:translate(1px,-1px)}50%{transform:translate(-1px,1px)}75%{transform:translate(1px,1px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .term.pend .badge{animation:pendb .8s infinite}
@@ -211,7 +224,7 @@ details.br .lines{margin:6px 0 0;line-height:1.7}
     <div class="eq"><b></b><b></b><i></i></div>
   </div>
   <div id="hopperRow"><div class="cslot" id="slotL"></div>
-    <div id="disk"><div class="ring"><span>+</span><span>−</span><span>+</span><span>−</span><span>+</span><span>−</span><span>+</span><span>−</span></div><div class="face"></div></div>
+    <div id="disk"><div class="ring"><span>+</span><span>−</span><span>=</span><span>(</span><span>−</span><span>+</span><span>)</span><span>=</span></div><div class="face"></div></div>
     <div class="cslot" id="slotR"></div></div></div>
   <div id="panel"><div id="pups"></div>
   <div id="ctl"><button class="hbtn" id="reset">↺ Restart</button><button class="hbtn" id="mute">🔊</button></div></div>
@@ -311,7 +324,7 @@ function findFactor(sd,fid){
   return null;
 }
 function asSingle(sd){ if(sd.terms.length===1) return sd.terms[0]; const t={id:nid(),sign:1,num:[{id:nid(),g:sd.terms}],den:[]}; sd.terms=[t]; return t; }
-function pendingOf(st){ for(const f of ['L','R']){ const i=st[f].terms.findIndex(t=>t.pend); if(i>=0) return {f,i,id:st[f].terms[i].id}; } return null; }
+function pendingOf(st){ for(const f of ['L','R']){ const i=st[f].terms.findIndex(t=>t.pend||t.num.some(F=>F.pend)||t.den.some(F=>F.pend)); if(i>=0) return {f,i,id:st[f].terms[i].id}; } return null; }
 // mv: {kind:'factor',from,fid,toRow:'top'|'bot'} | {kind:'add',sign,term} | {kind:'neg',from}
 function applyMove(st,mv){
   if(pendingOf(st)) return {ok:false,wrong:true};
@@ -449,12 +462,12 @@ const center=el=>{ const r=el.getBoundingClientRect(); return [r.left+r.width/2,
 
 // ===== RENDER =====
 const col=sym=>sym==='1'?'#cfd8dc':((G.colors||{})[sym]||(SYMBOLS[sym]||{}).c||'#889');
-function tileHTML(t,attrs){ const S=SYMBOLS[t.s]||{l:t.s}; const tg=t.s===LEVELS[G.lvl].target?' target':'';
+function tileHTML(t,attrs){ const S=SYMBOLS[t.s]||{l:t.s}; const tg=(t.s===LEVELS[G.lvl].target?' target':'')+(t.pend?' pend':'')+(G.chargedF&&G.chargedF.has(t.id)?' charged':'');
   return `<div class="tile${tg}" data-id="${t.id}" ${attrs} style="--c:${col(t.s)}">${S.l}</div>`; }
 const ONE='<div class="one">1</div>';
 // a factor: a tile, or a bracket you grab by its brackets
 function fHTML(F,f,attrs,ing,alone){
-  if(F.g) return `<span class="grp${alone?' bare':''}" ${ing?'data-ing="1"':''} data-side="${f}" data-fid="${F.id}" ${attrs}><span class="paren">(</span>${F.g.map((t,i)=>inlineTerm(t,i,f,attrs,true)).join('')}<span class="paren">)</span></span>`;
+  if(F.g) return `<span class="grp${alone?' bare':''}${F.pend?' pend':''}${G.chargedF&&G.chargedF.has(F.id)?' charged':''}" ${ing?'data-ing="1"':''} data-side="${f}" data-fid="${F.id}" ${attrs}><span class="paren">(</span>${F.g.map((t,i)=>inlineTerm(t,i,f,attrs,true)).join('')}<span class="paren">)</span></span>`;
   return tileHTML(F,`data-side="${f}" data-fid="${F.id}" ${attrs} ${ing?'data-ing="1"':''}`);
 }
 const opHTML=(t,i)=>(i===0&&t.sign>0)?'':`<span class="op">${t.sign<0?'−':'+'}</span>`;
@@ -543,7 +556,10 @@ function render(){
   const m=mult(); $('#combo').textContent=G.combo>1?`Combo ×${m}`:'';
   renderPups();
 }
-function copyHTML(c){ return `<span class="op">${c.sign<0?'−':'+'}</span>`+inlineTerm({...c.term,sign:1},0,'','',true); }
+function copyHTML(c){
+  if(c.op==='div') return `<span class="mini"><span class="mrow"><span class="blank"></span></span><span class="mbar"></span><span class="mrow">${fHTML(c.F,'','',true)}</span></span>`;
+  if(c.op==='mul') return fHTML(c.F,'','',true);
+  return `<span class="op">${c.sign<0?'−':'+'}</span>`+inlineTerm({...c.term,sign:1},0,'','',true); }
 function renderSlots(){ for(const f of ['L','R']){ const c=G.copies, el=$('#slot'+f);
   el.innerHTML=(c&&!c.used[f])?`<div class="copy" data-copy="${f}">${copyHTML(c)}</div>`:''; } }
 function renderPups(){
@@ -566,7 +582,7 @@ function startLevel(i){
   G.colors={}; let ci=0; for(const m of (L.L+' '+L.R).matchAll(/[^\s()+\-\/]+/g)){ const k=m[0]; if(k!=='1'&&!(k in G.colors)) G.colors[k]=PALETTE[ci++%PALETTE.length]; }
   G.lives=LIVES; G.moves=0; G.levelPts=0; G.errors=0; G.locked=false;
   G.combo=G.carryCombo||0; G.carryCombo=0;
-  G.active.boost=false; G.active.streak=false; G.copies=null; diskIdle();
+  G.active.boost=false; G.active.streak=false; G.copies=null; G.chargedF=null; diskIdle();
   const s=solve(G.st,L.target); G.par=s?s.dist:1; G.dist=G.par; G.path=s?s.path:[G.st];
   document.documentElement.style.setProperty('--grid',L.grid);
   const S=SYMBOLS[L.target];
@@ -598,7 +614,7 @@ function grabLevels(h){
   while(el){ lv.push({act:el.dataset.ing?'ing':'factor',els:[el],src:el,f,ti});
     const g=el.parentElement&&el.parentElement.closest('.grp'); el=g&&$('#board').contains(g)?g:null; }
   const top=lv[lv.length-1], nf=t?t.num.length+t.den.length:0;
-  if(t){ if(top.act==='factor'&&nf===1) top.term=true;
+  if(t){ if(top.act==='factor'&&nf===1&&G.st[f].terms.length>1) top.term=true;
     else lv.push({act:'term',term:true,f,ti,els:[...$('#board').querySelectorAll(`[data-side="${f}"][data-term="${ti}"]:not([data-act])`)].filter(x=>!x.parentElement.closest(`[data-side="${f}"][data-term="${ti}"]:not([data-act])`))}); }
   return lv;
 }
@@ -640,10 +656,18 @@ function startDrag(e,sel,from){
   addEventListener('pointermove',onMove); addEventListener('pointerup',onUp); addEventListener('pointercancel',onUp);
 }
 // the disk shows what it will make from the grabbed piece
-function diskTerm(sel){ return sel&&sel.term?G.st[sel.f].terms[sel.ti]:null; }
-function diskPreview(sel){ const t=diskTerm(sel), fc=$('#disk .face');
-  if(!t){ fc.innerHTML='<span class="op" style="color:var(--dim)">?</span>'; $('#disk').classList.remove('prev'); return; }
-  fc.innerHTML=copyHTML({sign:-t.sign,term:t}); $('#disk').classList.add('prev'); }
+// the disk makes the opposite: a term gives its negative, a top factor divides, a bottom factor multiplies
+function diskOp(sel){
+  if(!sel) return null; const t=G.st[sel.f]&&G.st[sel.f].terms[sel.ti]; if(!t) return null;
+  if(sel.term) return {sign:-t.sign,term:t};
+  if(sel.act!=='factor') return null;
+  const fid=sel.src.dataset.fid;
+  for(const row of ['num','den']){ const F=t[row].find(x=>x.id===fid); if(F) return {op:row==='num'?'div':'mul',F}; }
+  return null;
+}
+function diskPreview(sel){ const o=diskOp(sel), fc=$('#disk .face');
+  if(!o){ fc.innerHTML='<span class="op" style="color:var(--dim)">?</span>'; $('#disk').classList.remove('prev'); return; }
+  fc.innerHTML='<div class="pv">'+copyHTML(o)+'</div>'; $('#disk').classList.add('prev'); }
 function diskIdle(){ $('#disk .face').innerHTML=''; $('#disk').classList.remove('prev','hot'); }
 // drop positions for a copy: top, beside, bottom of each open side
 function showMarkers(){
@@ -708,10 +732,10 @@ function onUp(e){
 }
 function feedDisk(e){
   if(G.copies||pendingOf(G.st)){ snapBack(); return; }
-  const t=diskTerm(D.sel);
-  if(!t){ diskIdle(); wrong({msg:''},e); return; }
+  const o=diskOp(D.sel);
+  if(!o){ snapBack(); return; }
   const d=D; D=null; d.ghost.remove(); d.els.forEach(x=>x.classList.remove('lifted'));
-  G.copies={sign:-t.sign,term:cloneTerm(t,1),placed:{L:false,R:false},used:{L:false,R:false}};
+  G.copies=o.op?{op:o.op,F:clone(o.F)}:{sign:o.sign,term:cloneTerm(o.term,1)}; Object.assign(G.copies,{placed:{L:false,R:false},used:{L:false,R:false}});
   const dk=$('#disk'); dk.classList.remove('go','hot'); void dk.offsetWidth; dk.classList.add('go'); sfx.pop();
   setTimeout(()=>{ dk.classList.remove('go'); diskIdle(); ['L','R'].forEach(f=>$('#slot'+f).classList.add('fling')); renderSlots(); sfx.pick(); setTimeout(()=>['L','R'].forEach(f=>$('#slot'+f).classList.remove('fling')),450); },750);
 }
@@ -721,14 +745,17 @@ function dropCopy(t,e){
   if(!t.over){ snapBack(); return; }
   const f=t.to, sd=G.st[f], frac=sd.terms.some(x=>x.den.length);
   hideMarkers();
-  if(t.zone==='bot'||(t.zone==='top'&&frac)){ wrong({msg:''},e); return; }
+  if(c.op){ if(t.zone!==(c.op==='div'?'bot':'top')){ wrong({msg:''},e); return; } }
+  else if(t.zone==='bot'||(t.zone==='top'&&frac)){ wrong({msg:''},e); return; }
   const d=D; D=null; d.ghost.remove();
-  c.placed[f]=true; c.used[slot]=true; const nt=cloneTerm(c.term,c.sign); nt.pend=true;
-  if(f==='L') sd.terms.unshift(nt); else sd.terms.push(nt);
-  normalize(sd); render(); sfx.pick();
+  c.placed[f]=true; c.used[slot]=true;
+  if(c.op){ const F=clone(c.F); F.id=nid(); F.pend=true; if(F.g) F.g=F.g.map(u=>cloneTerm(u)); asSingle(sd)[c.op==='div'?'den':'num'].push(F); }
+  else { const nt=cloneTerm(c.term,c.sign); nt.pend=true; if(f==='L') sd.terms.unshift(nt); else sd.terms.push(nt); normalize(sd); }
+  if(c.placed.L&&c.placed.R){ G.locked=true; if(c.op) G.chargedF=matchF(); }
+  render(); sfx.pick();
   if(c.placed.L&&c.placed.R){
-    G.locked=true; $('.eq').classList.remove('ne');
-    setTimeout(()=>finishAdd(e),650);
+    $('.eq').classList.remove('ne');
+    setTimeout(()=>c.op?finishScale(e):finishAdd(e),650);
   }
 }
 function progressed(){ const s=solve(G.st,LEVELS[G.lvl].target), d=s?s.dist:99, p=d<G.dist; if(p) G.dist=d; return p; }
@@ -739,6 +766,23 @@ function award(x,y){
   if(!G.active.streak && G.combo>=3 && G.inv.streak>0){ G.inv.streak--; G.active.streak=true; floatText(x,y-60,'🔥 STREAK','#ffb74d'); }
   let p=100*mult(); if(G.inv.boost>0){ G.inv.boost--; p*=3; floatText(x,y-30,'BOOST ×3','#ff7096'); }
   store.set('inv',G.inv); G.levelPts+=p; floatText(x,y,'+'+p); return p;
+}
+// a pending factor meets its match on the other row of the same side: both glow, then blast
+function matchF(){ const out=new Set();
+  for(const f of ['L','R']) for(const t of G.st[f].terms) for(const row of ['num','den']){ const oth=row==='num'?'den':'num';
+    t[row].forEach(F=>{ if(!F.pend) return; const m=t[oth].find(x=>!x.pend&&!out.has(x.id)&&fkey(x)===fkey(F)); if(m){ out.add(F.id); out.add(m.id); } }); }
+  return out; }
+function finishScale(e){
+  G.locked=false; G.copies=null;
+  const ids=[...(G.chargedF||[])]; G.chargedF=null;
+  const pts=[]; ids.forEach(id=>{ const el=document.querySelector(`#board [data-fid="${id}"]`); if(el){ const r=el.getBoundingClientRect(); pts.push([r.left+r.width/2,r.top+r.height/2,getComputedStyle(el.classList.contains('tile')?el:(el.querySelector('.tile')||el)).backgroundColor]); } });
+  for(const f of ['L','R']) G.st[f].terms.forEach(t=>['num','den'].forEach(row=>t[row].forEach(F=>delete F.pend)));
+  normalize(G.st.L); normalize(G.st.R);
+  pts.forEach(([x,y,c])=>{ burst(x,y,c||'#fff',28,7); burst(x,y,'#bfe9ff',12,4); });
+  if(ids.length){ flash(.15); sfx.win(); }
+  const [x,y]=pts[0]||center($('.eq')); award(x,y); render();
+  sfx.good(G.combo);
+  if(isSolved(G.st,LEVELS[G.lvl].target)) setTimeout(solved,250);
 }
 function finishAdd(e){
   G.locked=false; G.copies=null;
