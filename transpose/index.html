@@ -187,8 +187,8 @@ details.br .lines{margin:6px 0 0;line-height:1.7}
 .pup:disabled{opacity:.35}
 
 /* overlays */
-#fx{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:60}
-#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:61;transition:opacity .5s;display:none}
+#fx{position:absolute;left:0;top:0;pointer-events:none;z-index:60}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:61;transition:opacity .5s;display:none}
 .shieldfx{position:fixed;z-index:63;pointer-events:none;font-size:80px;line-height:1;animation:shield .9s ease-out forwards;filter:drop-shadow(0 0 18px #7fd3ff)}
 @keyframes shield{0%{transform:scale(0) translateY(60px)}25%{transform:scale(1.25)}40%{transform:scale(1) rotate(-8deg)}55%{transform:rotate(8deg)}80%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
 .float{position:fixed;z-index:62;pointer-events:none;font-weight:900;font-size:22px;color:var(--accent);text-shadow:0 2px 0 #000;animation:float 1s ease-out forwards}
