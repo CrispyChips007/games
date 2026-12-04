@@ -103,8 +103,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .cslot.fling .copy{animation:flingL .4s ease-out}#slotR.fling .copy{animation:flingR .4s ease-out}
 @keyframes flingL{0%{transform:translateX(90px) scale(.3) rotate(200deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes flingR{0%{transform:translateX(-90px) scale(.3) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}
-.sel{outline:3px solid var(--accent);outline-offset:2px;border-radius:12px;animation:selp .35s ease-out}
-@keyframes selp{0%{outline-offset:8px;outline-color:transparent}}
+#selbox{position:absolute;display:none;border:2.5px solid var(--accent);border-radius:14px;pointer-events:none;z-index:4;box-shadow:0 0 10px rgba(255,210,63,.45)}
+#selbox.grow{animation:selp .3s ease-out}
+@keyframes selp{0%{transform:scale(.85);opacity:0}}
 .grp.lifted,.op.lifted{opacity:.25}
 .grp.bare>.paren{display:none}
 .mk{position:absolute;width:calc(var(--tile)*.9);height:calc(var(--tile)*.9);margin:calc(var(--tile)*-.45);border:2px dashed rgba(255,210,63,.55);border-radius:10px;pointer-events:none;z-index:3;transition:transform .1s,background .1s}
@@ -607,7 +608,7 @@ function renderLevels(){
 
 // ===== DRAG =====
 let D=null, P=null;
-const HOLD=380;
+const HOLD=650;
 $('#hopperRow').addEventListener('pointerdown',e=>{
   if(G.locked||D||P) return; const h=e.target.closest('.copy'); if(!h) return; e.preventDefault();
   startDrag(e,{act:'copy',els:[h],src:h},other(h.dataset.copy));
@@ -623,7 +624,11 @@ function grabLevels(h){
     else lv.push({act:'term',term:true,f,ti,els:[...$('#board').querySelectorAll(`[data-side="${f}"][data-term="${ti}"]:not([data-act])`)].filter(x=>!x.parentElement.closest(`[data-side="${f}"][data-term="${ti}"]:not([data-act])`))}); }
   return lv;
 }
-function markSel(){ document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); if(P) P.lv[P.i].els.forEach(x=>x.classList.add('sel')); }
+function markSel(){ let b=$('#selbox'); if(!b){ b=document.createElement('div'); b.id='selbox'; $('#board').appendChild(b); }
+  if(!P){ b.style.display='none'; return; }
+  const u=unionRect(P.lv[P.i].els), br=$('#board').getBoundingClientRect(), pad=5;
+  Object.assign(b.style,{display:'block',left:((u.left-br.left)/S-pad)+'px',top:((u.top-br.top)/S-pad)+'px',width:(u.width/S+pad*2)+'px',height:(u.height/S+pad*2)+'px'});
+  b.classList.remove('grow'); void b.offsetWidth; b.classList.add('grow'); }
 function endPress(){ if(!P) return; clearInterval(P.iv); removeEventListener('pointermove',pressMove); removeEventListener('pointerup',pressUp); removeEventListener('pointercancel',pressUp); P=null; markSel(); }
 function pressMove(e){ if(!P) return; if(Math.hypot(e.clientX-P.x,e.clientY-P.y)<7) return;
   const sel=P.lv[P.i], from=P.from; endPress(); startDrag(e,sel,from); }
