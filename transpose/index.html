@@ -17,7 +17,7 @@
 html{background:#0f1420;color-scheme:dark;overscroll-behavior:none}
 html,body{margin:0;height:100%;height:100dvh;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
-#stage{position:absolute;left:50%;top:50%;height:var(--sh,780px);transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center}
+#stage{position:absolute;left:50%;top:var(--cy,50%);height:var(--sh,780px);transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center}
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center}
 .screen.on{display:flex}
 
@@ -51,7 +51,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #goal .tile{--tile:46px;font-size:22px;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 4px 0 rgba(0,0,0,.35)}
 
 /* board */
-#boardWrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;gap:22px}
+#boardWrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;gap:16px}
+.ad{position:absolute;display:none;border:1.5px dashed rgba(255,255,255,.14);border-radius:6px;background:#121827;color:rgba(255,255,255,.18);font:600 11px system-ui;align-items:center;justify-content:center;overflow:hidden}
+.ad.on{display:flex}
 #board{position:relative;display:grid;grid-template-rows:var(--qh) var(--qh);column-gap:var(--eqw);row-gap:18px;touch-action:none}
 #board.shake{animation:shake .35s}
 @keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
@@ -237,6 +239,7 @@ details.br .lines{margin:6px 0 0;line-height:1.7}
 </div>
 
 </div>
+<div class="ad" id="adB"></div><div class="ad" id="adL"></div><div class="ad" id="adR"></div>
 <canvas id="fx"></canvas>
 <div id="flash"></div>
 <div id="modal"><div class="card" id="card"></div></div>
@@ -426,11 +429,23 @@ const sfx={
 
 // ===== FIT: fixed 390-wide portrait design, stretched tall on tall phones, scaled to fit any screen =====
 let S=1, LAND=false;
+// ad slots: below on every screen, a 160x600 rail each side when the screen is wide enough
+const AD_GAP=8, STAGE_H=600;
+function placeAds(vw,vh){
+  const desk=vw>=900, bw=desk?728:320, bh=desk?90:(vh<700?50:100);
+  const B=document.getElementById('adB'); Object.assign(B.style,{width:bw+'px',height:bh+'px',left:(vw-bw)/2+'px',top:(vh-bh-AD_GAP)+'px'}); B.textContent=`AD ${bw}×${bh}`; B.classList.add('on');
+  return bh+AD_GAP*2;
+}
 function fitStage(){
-  const vw=innerWidth, vh=innerHeight, st=document.getElementById('stage'); LAND=false;
+  const vw=innerWidth, st=document.getElementById('stage'); LAND=false;
+  const vh=innerHeight-placeAds(innerWidth,innerHeight);
   let w,h;
-  if(LAND){ h=400; w=Math.max(720,Math.min(1000,400*vw/vh)); } else { w=390; h=Math.max(640,Math.min(900,390*vh/vw)); }
+  w=390; h=STAGE_H;
   S=Math.min(vw/w,vh/h);
+  st.style.setProperty('--cy',(vh/2)+'px');
+  const side=vw>=w*S+2*(160+24) && vh>=600+AD_GAP*2;
+  ['adL','adR'].forEach((id,i)=>{ const a=document.getElementById(id); a.classList.toggle('on',side); if(!side) return;
+    const sx=vw/2+(i?1:-1)*(w*S/2+24+80)-80; Object.assign(a.style,{width:'160px',height:'600px',left:sx+'px',top:Math.max(AD_GAP,(vh-600)/2)+'px'}); a.textContent='AD 160×600'; });
   st.classList.toggle('land',LAND); st.style.width=w+'px'; st.style.setProperty('--sh',h+'px'); st.style.setProperty('--s',S);
   if(typeof G!=='undefined' && G.st && G.path && document.getElementById('game').classList.contains('on')) prepLayout();
 }
