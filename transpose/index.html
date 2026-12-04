@@ -42,8 +42,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #lives .gone{opacity:.18;filter:grayscale(1)}
 #sub{width:min(640px,100%);display:flex;justify-content:space-between;color:var(--dim);font-size:15px;margin-top:8px}
 #combo{color:var(--good);font-weight:700}
-#goal{margin-top:12px;font-size:18px;color:var(--dim);display:flex;align-items:center;gap:8px}
-#goal .tile{--tile:42px;font-size:20px}
+#goal{font-size:22px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:10px;margin-bottom:-8px}
+#goal .tile{--tile:46px;font-size:22px;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 4px 0 rgba(0,0,0,.35)}
 
 /* board */
 #boardWrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;gap:22px}
@@ -65,7 +65,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .eq i{display:none;position:absolute;width:4px;height:64%;left:calc(50% - 2px);top:18%;background:currentColor;border-radius:2px;transform:rotate(32deg)}
 .eq.ne{color:var(--bad)}.eq.ne i{display:block}
 #hopperRow{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:104px}
-#disk{position:relative;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#34405f,#1a2238 70%);border:2px solid #44527a;box-shadow:0 6px 0 rgba(0,0,0,.35),inset 0 0 18px rgba(0,0,0,.5);z-index:2}
+#disk{position:relative;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#34405f,#1a2238 70%);border:2px solid #7fd3ff;box-shadow:0 0 12px rgba(127,211,255,.55),0 6px 0 rgba(0,0,0,.35),inset 0 0 18px rgba(0,0,0,.5);z-index:2}
 #disk .ring{position:absolute;inset:0}
 #disk{perspective:300px}
 #disk .ring{pointer-events:none;z-index:1}
@@ -128,7 +128,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
 .tile{width:var(--tile);height:var(--tile);border-radius:12px;background:var(--c,#556);color:#111;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--tile)*.46);font-family:Georgia,"Times New Roman",serif;font-style:italic;box-shadow:0 4px 0 rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.35);touch-action:none;cursor:grab;position:relative}
 .tile sub{font-size:.55em;font-style:normal;margin-top:.5em}
-.tile.target{box-shadow:0 0 0 3px #fff,0 4px 0 rgba(0,0,0,.35)}
+.tile.target{box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 4px 0 rgba(0,0,0,.35)}
 .tile.lifted,.term.lifted{opacity:.25}
 .one{width:calc(var(--tile)*.7);height:var(--tile);display:flex;align-items:center;justify-content:center;font-size:calc(var(--tile)*.5);font-weight:700;color:var(--dim);font-family:Georgia,serif}
 
@@ -215,8 +215,7 @@ details.br .lines{margin:6px 0 0;line-height:1.7}
     <div class="grp"><span id="lives"></span><span id="score">0</span></div>
   </div>
   <div id="sub"><span id="moves"></span><span id="combo"></span><span id="clock"></span></div>
-  <div id="goal"></div>
-  <div id="boardWrap"><div id="board">
+    <div id="boardWrap"><div id="goal"></div><div id="board">
     <div class="q" id="qLT"></div><div class="q" id="qRT"></div><div class="q" id="qLB"></div><div class="q" id="qRB"></div>
     <div id="gridbox"></div><div id="hline"></div><div id="vline"></div><div id="bars"></div>
     <svg id="diag" viewBox="0 0 100 100"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#ffd23f"/></marker></defs>
