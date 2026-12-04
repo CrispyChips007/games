@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f1420">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Transpose POC</title>
 <style>
 :root{
@@ -10,6 +14,7 @@
   --tile:clamp(40px, 11vw, 58px); --grid:1;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#0f1420;color-scheme:dark;overscroll-behavior:none}
 html,body{margin:0;height:100%;height:100dvh;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 #stage{position:absolute;left:50%;top:50%;height:var(--sh,780px);transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center}
@@ -54,6 +59,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #qLT,#qRT{align-content:flex-end;row-gap:6px;align-items:flex-end;padding-bottom:calc(var(--tile)*.3)}
 #qLB,#qRB{align-content:flex-start;row-gap:6px;align-items:flex-start;padding-top:calc(var(--tile)*.3)}
 .q.hot{background:rgba(255,210,63,calc(.25*var(--grid)))}
+#bars{position:absolute;inset:0;pointer-events:none}
 #gridbox{position:absolute;inset:0;border:1.5px solid rgba(255,255,255,.22);border-radius:4px;opacity:calc(.5 + .5*var(--grid));pointer-events:none}
 #hline{position:absolute;left:0;right:0;top:calc(50% - .75px);height:1.5px;background:rgba(255,255,255,.22);opacity:calc(.5 + .5*var(--grid));pointer-events:none}
 .dbar{position:absolute;top:calc(50% - 2px);height:4px;background:var(--ink);border-radius:2px;pointer-events:none;transition:left .15s,width .15s}
