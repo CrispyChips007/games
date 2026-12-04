@@ -188,7 +188,7 @@ details.br .lines{margin:6px 0 0;line-height:1.7}
 
 /* overlays */
 #fx{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:60}
-#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:61;transition:opacity .5s}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:61;transition:opacity .5s;display:none}
 .shieldfx{position:fixed;z-index:63;pointer-events:none;font-size:80px;line-height:1;animation:shield .9s ease-out forwards;filter:drop-shadow(0 0 18px #7fd3ff)}
 @keyframes shield{0%{transform:scale(0) translateY(60px)}25%{transform:scale(1.25)}40%{transform:scale(1) rotate(-8deg)}55%{transform:rotate(8deg)}80%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
 .float{position:fixed;z-index:62;pointer-events:none;font-weight:900;font-size:22px;color:var(--accent);text-shadow:0 2px 0 #000;animation:float 1s ease-out forwards}
@@ -462,7 +462,7 @@ function shieldFx(x,y){
   document.body.appendChild(d); setTimeout(()=>d.remove(),900); burst(x,y-70,'#bfe9ff',26,7);
 }
 function floatText(x,y,txt,color){ const d=document.createElement('div'); d.className='float'; d.textContent=txt; d.style.left=(x-20)+'px'; d.style.top=(y-20)+'px'; if(color) d.style.color=color; document.body.appendChild(d); setTimeout(()=>d.remove(),1000); }
-function flash(o=.35){ const f=$('#flash'); f.style.transition='none'; f.style.opacity=o; requestAnimationFrame(()=>{ f.style.transition='opacity .5s'; f.style.opacity=0; }); }
+function flash(o=.35){ const f=$('#flash'); clearTimeout(f._t); f.style.display='block'; f.style.transition='none'; f.style.opacity=o; requestAnimationFrame(()=>requestAnimationFrame(()=>{ f.style.transition='opacity .5s'; f.style.opacity=0; })); f._t=setTimeout(()=>f.style.display='none',600); }
 const center=el=>{ const r=el.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; };
 
 // ===== RENDER =====
