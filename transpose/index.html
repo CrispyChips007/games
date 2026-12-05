@@ -740,8 +740,8 @@ function factorMarkers(sel,from){
     const x=u?u.r+tile*.55:(all.l+all.r)/2, y=u?(u.t+u.b)/2:(z==='bot'?cy+tile*.95:cy-tile*.95);
     out.push(`<div class="mk" data-f="${to}" data-z="term" style="left:${x}px;top:${y}px"></div>`);
   });
-  const y=z==="bot"?cy+tile*1.9:cy-tile*1.9;
-  out.push(`<div class="mk wide" data-f="${to}" data-z="all" style="left:${L}px;top:${y}px;width:${R-L}px"></div>`);
+  const y=z==="bot"?cy+9+tile*1.8:cy-9-tile*1.8;
+  out.push(`<div class="mk" data-f="${to}" data-z="all" style="left:${(L+R)/2}px;top:${y}px"></div>`);
   $('#bars').insertAdjacentHTML('beforeend',out.join('')); return z;
 }
 function hideMarkers(){ document.querySelectorAll('.mk').forEach(x=>x.remove()); }
