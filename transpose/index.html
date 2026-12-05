@@ -413,8 +413,8 @@ const G={ lvl:0, st:null, lives:LIVES, moves:0, combo:0, levelPts:0, t0:0, error
 
 // ===== AUDIO =====
 let AC=null;
-// play through the iPhone silent switch where Safari allows it
-try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+// respect the iPhone silent switch
+try{ if(navigator.audioSession) navigator.audioSession.type='ambient'; }catch(e){}
 function audio(){
   if(!AC||AC.state==='closed') AC=new (window.AudioContext||window.webkitAudioContext)();
   if(AC.state!=='running') AC.resume().catch(()=>{});
