@@ -413,9 +413,21 @@ const G={ lvl:0, st:null, lives:LIVES, moves:0, combo:0, levelPts:0, t0:0, error
 
 // ===== AUDIO =====
 let AC=null;
+// play through the iPhone silent switch where Safari allows it
+try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+function audio(){
+  if(!AC||AC.state==='closed') AC=new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state!=='running') AC.resume().catch(()=>{});
+  return AC;
+}
+// Safari starts audio suspended and suspends it again after reloads, app switches and calls: wake it on every touch
+function unlockAudio(){ try{ const ac=audio(); const b=ac.createBuffer(1,1,22050), s=ac.createBufferSource(); s.buffer=b; s.connect(ac.destination); s.start(0); }catch(e){} }
+['pointerdown','touchend','keydown'].forEach(t=>addEventListener(t,unlockAudio,{capture:true,passive:true}));
+addEventListener('pageshow',()=>{ if(AC) AC.resume().catch(()=>{}); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&AC) AC.resume().catch(()=>{}); });
 function tone(f,d=.12,type='sine',v=.15,when=0){
   if(G.mute) return;
-  try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  try{ audio();
     const o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime+when;
     o.type=type; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
     o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02);
