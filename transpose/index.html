@@ -113,6 +113,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .grp.lifted,.op.lifted{opacity:.25}
 .grp.bare>.paren{display:none}
 .mk{position:absolute;width:calc(var(--tile)*.9);height:calc(var(--tile)*.9);margin:calc(var(--tile)*-.45);border:2px dashed rgba(255,210,63,.55);border-radius:10px;pointer-events:none;z-index:3;transition:transform .1s,background .1s}
+.mk.wide{height:10px;margin:-5px 0 0 0;border-radius:5px}
 .mk.on{background:rgba(255,210,63,.35);border-style:solid;transform:scale(1.15)}
 .copy{display:flex;align-items:center;gap:2px;touch-action:none;cursor:grab;--tile:36px;animation:slide .35s ease-out}
 .copy .op{font-size:26px}
@@ -681,6 +682,7 @@ function startDrag(e,sel,from){
   document.body.appendChild(ghost); sel.els.forEach(x=>x.classList.add('lifted'));
   D={sel,h:sel.src||sel.els[0],els:sel.els,ghost,act:sel.act,ox:e.clientX-r.left,oy:e.clientY-r.top,r,from};
   if(sel.act==='copy') showMarkers(); else if(!G.copies) diskPreview(sel);
+  if(sel.act==='factor'&&!G.copies) D.fm=factorMarkers(sel,from);
   sfx.pick();
   addEventListener('pointermove',onMove); addEventListener('pointerup',onUp); addEventListener('pointercancel',onUp);
 }
@@ -710,11 +712,31 @@ function showMarkers(){
   }
   $('#bars').insertAdjacentHTML('beforeend',out.join(''));
 }
+// a factor crossing onto a side with several terms: a target beside each term, and a long bar for the whole side
+function factorMarkers(sel,from){
+  const to=other(from), sd=G.st[to], src=G.st[from].terms[sel.ti];
+  if(sd.terms.length<2||!src||G.st[from].terms.length!==1) return false;
+  const inNum=src.num.some(F=>F.id===sel.src.dataset.fid), z=inNum?'bot':'top';
+  const b=$('#board'), tile=parseFloat(getComputedStyle(b).getPropertyValue('--tile')), br=b.getBoundingClientRect(), cy=b.offsetHeight/2, out=[];
+  const bx=r=>({l:(r.left-br.left)/S,r:(r.left+r.width-br.left)/S,t:(r.top-br.top)/S,b:(r.top+r.height-br.top)/S});
+  let L=1e9,R=-1e9;
+  sd.terms.forEach((t,i)=>{
+    const els=[...b.querySelectorAll(`[data-side="${to}"][data-term="${i}"]`)].filter(x=>!x.closest('.ghost'));
+    const top=els.filter(x=>{const q=x.getBoundingClientRect(); return (q.top+q.height/2-br.top)/S<cy;}), bot=els.filter(x=>!top.includes(x));
+    const all=bx(unionRect(els)); L=Math.min(L,all.l); R=Math.max(R,all.r);
+    const row=z==='bot'?bot:top, u=row.length?bx(unionRect(row)):null;
+    const x=u?u.r+tile*.55:(all.l+all.r)/2, y=u?(u.t+u.b)/2:(z==='bot'?cy+tile*.95:cy-tile*.95);
+    out.push(`<div class="mk" data-f="${to}" data-z="term" style="left:${x}px;top:${y}px"></div>`);
+  });
+  const y=z==="bot"?cy+tile*1.9:cy-tile*1.9;
+  out.push(`<div class="mk wide" data-f="${to}" data-z="all" style="left:${L}px;top:${y}px;width:${R-L}px"></div>`);
+  $('#bars').insertAdjacentHTML('beforeend',out.join('')); return z;
+}
 function hideMarkers(){ document.querySelectorAll('.mk').forEach(x=>x.remove()); }
 function zoneAt(e){ let best=null, bd=1e9;
-  document.querySelectorAll('.mk').forEach(m=>{ const q=m.getBoundingClientRect(), d=Math.hypot(e.clientX-(q.left+q.width/2),e.clientY-(q.top+q.height/2)); if(d<bd){ bd=d; best=m; } });
+  document.querySelectorAll('.mk').forEach(m=>{ const q=m.getBoundingClientRect(), dx=Math.max(q.left-e.clientX,0,e.clientX-q.right), dy=Math.max(q.top-e.clientY,0,e.clientY-q.bottom), d=Math.hypot(dx,dy); if(d<bd){ bd=d; best=m; } });
   const tile=parseFloat(getComputedStyle($('#board')).getPropertyValue('--tile'))*S;
-  return best&&bd<tile*1.6?best:null; }
+  return best&&bd<tile*1.1?best:null; }
 const inRect=(x,y,r,p=0)=>x>=r.left-p&&x<=r.right+p&&y>=r.top-p&&y<=r.bottom+p;
 function target(e){
   const eq=center($('.eq')), to=other(D.from);
@@ -723,6 +745,7 @@ function target(e){
   if(D.act==='copy'){ const m=zoneAt(e); return m?{over:true,to:m.dataset.f,zone:m.dataset.z,mk:m}:{over:false}; }
   const over=(to==='R')?e.clientX>eq[0]:e.clientX<eq[0];
   const row=e.clientY<eq[1]?'top':'bot';
+  if(D.fm&&over&&onBoard){ const m=zoneAt(e); return {over:!!m,to,row:D.fm,zone:m&&m.dataset.z,mk:m,same:false}; }
   return {over:over&&onBoard,to,row,same:!over&&onBoard};
 }
 function clearHot(){ document.querySelectorAll('.q.hot,#disk.hot,.mk.on').forEach(x=>x.classList.remove('hot','on')); }
@@ -742,7 +765,7 @@ function snapBack(cb){
 function onUp(e){
   removeEventListener('pointermove',onMove); removeEventListener('pointerup',onUp); removeEventListener('pointercancel',onUp);
   if(!D) return;
-  const t=target(e); clearHot();
+  const t=target(e); clearHot(); if(D.fm) hideMarkers();
   const h=D.h; let mv;
   if(D.act==='copy') return dropCopy(t,e);
   if(t.hop) return feedDisk(e);
@@ -752,6 +775,7 @@ function onUp(e){
   if(D.act==='ing'){ if(t.over){ diskIdle(); wrong({msg:''},e); } else snapBack(); return; }
   if(!t.over){ snapBack(); return; }
   diskIdle();
+  if(t.zone==='term'){ wrong({msg:''},e); return; }
   if(D.act==='neg') mv={kind:'neg',from:D.from,term:0};
   else mv={kind:'factor',from:D.from,fid:h.dataset.fid,toRow:t.row};
   const res=applyMove(G.st,mv);
