@@ -108,6 +108,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 @keyframes flingL{0%{transform:translateX(90px) scale(.3) rotate(200deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes flingR{0%{transform:translateX(-90px) scale(.3) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}
 #selbox{position:absolute;display:none;border:2.5px solid var(--accent);border-radius:14px;pointer-events:none;z-index:4;box-shadow:0 0 10px rgba(255,210,63,.45)}
+#brk{position:absolute;display:none;transform:translate(-50%,-115%);z-index:6;gap:10px;padding:4px 14px;border-radius:12px;background:var(--accent);color:#1a1a1a;font:700 22px Georgia,serif;box-shadow:0 3px 0 #b8901a;touch-action:none}
+.paren.snap{animation:snapin .35s ease-out}
+@keyframes snapin{0%{transform:scale(2.2);opacity:0}}
 #selbox.grow{animation:selp .3s ease-out}
 @keyframes selp{0%{transform:scale(.85);opacity:0}}
 .grp.lifted,.op.lifted{opacity:.25}
@@ -294,7 +297,7 @@ function parseSide(str){
     return t; }
   const sd={terms:sum()}; normalize(sd); return sd;
 }
-function fkey(F){ return F.g?'('+F.g.map(t=>(t.sign>0?'+':'-')+termKey(t)).sort().join(',')+')':F.s; }
+function fkey(F){ return F.g?(F.keep?'k':'')+'('+F.g.map(t=>(t.sign>0?'+':'-')+termKey(t)).sort().join(',')+')':F.s; }
 function termKey(t){ return t.num.map(fkey).sort().join('.')+'/'+t.den.map(fkey).sort().join('.'); }
 function normTerm(t){
   let ch=true;
@@ -316,7 +319,7 @@ function normSum(terms){
   let ch=true;
   while(ch){ ch=false;
     for(let k=0;k<terms.length;k++){ const t=terms[k];
-      if(t.num.length===1&&t.num[0].g&&!t.den.length){ const g=t.num[0].g; g.forEach(u=>u.sign*=t.sign); terms.splice(k,1,...g); ch=true; break; } } }
+      if(t.num.length===1&&t.num[0].g&&!t.num[0].keep&&!t.den.length){ const g=t.num[0].g; g.forEach(u=>u.sign*=t.sign); terms.splice(k,1,...g); ch=true; break; } } }
 }
 function normalize(sd){ normSum(sd.terms); return []; }
 function cloneTerm(t,sign){
@@ -337,7 +340,7 @@ function findFactor(sd,fid){
 }
 function asSingle(sd){ if(sd.terms.length===1) return sd.terms[0]; const t={id:nid(),sign:1,num:[{id:nid(),g:sd.terms}],den:[]}; sd.terms=[t]; return t; }
 function pendingOf(st){ for(const f of ['L','R']){ const i=st[f].terms.findIndex(t=>t.pend||t.num.some(F=>F.pend)||t.den.some(F=>F.pend)); if(i>=0) return {f,i,id:st[f].terms[i].id}; } return null; }
-// mv: {kind:'factor',from,fid,toRow:'top'|'bot'} | {kind:'add',sign,term} | {kind:'neg',from}
+// mv: {kind:'factor',from,fid,toRow:'top'|'bot'} | {kind:'add',sign,term} | {kind:'neg',from} | {kind:'bracket',from}
 function applyMove(st,mv){
   if(pendingOf(st)) return {ok:false,wrong:true};
   const s=clone(st);
@@ -347,6 +350,11 @@ function applyMove(st,mv){
     return {ok:true,state:s,mid,pairs,cancelled:[]};
   }
   const S=s[mv.from], D=s[other(mv.from)];
+  if(mv.kind==='bracket'){
+    if(S.terms.length<2) return {ok:false,wrong:false};
+    const g={id:nid(),g:S.terms,keep:true}; S.terms=[{id:nid(),sign:1,num:[g],den:[]}];
+    return {ok:true,state:s,cancelled:[],movedId:g.id};
+  }
   if(mv.kind==='neg'){
     const t=S.terms[0]; if(S.terms.length!==1||t.sign>0) return {ok:false,wrong:false};
     t.sign=1; D.terms.forEach(x=>x.sign*=-1);
@@ -355,6 +363,7 @@ function applyMove(st,mv){
   const loc=findFactor(S,mv.fid);
   if(!loc) return {ok:false,wrong:true};
   if(mv.toRow===(loc.row==='num'?'top':'bot')) return {ok:false,wrong:true};
+  if(D.terms.length>1) return {ok:false,wrong:true};
   const F=loc.t[loc.row].splice(loc.k,1)[0];
   asSingle(D)[mv.toRow==='top'?'num':'den'].push(F);
   normalize(S); normalize(D);
@@ -370,7 +379,7 @@ function legalMoves(st){
       t.num.forEach(F=>mv.push({kind:'factor',from:f,fid:F.id,toRow:'bot'}));
       t.den.forEach(F=>mv.push({kind:'factor',from:f,fid:F.id,toRow:'top'}));
       if(t.sign<0) mv.push({kind:'neg',from:f});
-    } else S.terms.forEach((t,i)=>{ const k=(t.sign>0?'-':'+')+termKey(t); if(!mv.some(m=>m.k===k)) mv.push({kind:'add',k,sign:-t.sign,term:t,from:f,ti:i}); });
+    } else { mv.push({kind:'bracket',from:f}); S.terms.forEach((t,i)=>{ const k=(t.sign>0?'-':'+')+termKey(t); if(!mv.some(m=>m.k===k)) mv.push({kind:'add',k,sign:-t.sign,term:t,from:f,ti:i}); }); }
   }
   return mv;
 }
@@ -509,9 +518,9 @@ function fHTML(F,f,attrs,ing,alone){
   return tileHTML(F,`data-side="${f}" data-fid="${F.id}" ${attrs} ${ing?'data-ing="1"':''}`);
 }
 const opHTML=(t,i)=>(i===0&&t.sign>0)?'':`<span class="op">${t.sign<0?'−':'+'}</span>`;
-function rowHTML(fs,f,attrs,ing){ return fs.map(F=>fHTML(F,f,attrs,ing,fs.length===1)).join(''); }
+function rowHTML(fs,f,attrs,ing,canBare=true){ return fs.map(F=>fHTML(F,f,attrs,ing,canBare&&fs.length===1)).join(''); }
 function inlineTerm(t,i,f,attrs,ing){
-  const num=t.num.length?rowHTML(t.num,f,attrs,ing):ONE;
+  const num=t.num.length?rowHTML(t.num,f,attrs,ing,t.den.length>0):ONE;
   const body=t.den.length?`<span class="mini"><span class="mrow">${num}</span><span class="mbar"></span><span class="mrow">${rowHTML(t.den,f,attrs,ing)}</span></span>`:num;
   return opHTML(t,i)+(ing?body:`<span class="term" data-tid="${t.id}">${body}</span>`);
 }
@@ -521,7 +530,7 @@ function renderSide(f){
   else if(sd.terms.length===1){
     const t=sd.terms[0], a=`data-term="0"`;
     const neg=t.sign<0?`<span class="op negop" data-act="neg" data-side="${f}" data-term="0">−</span>`:'';
-    top=neg+(t.num.length?rowHTML(t.num,f,a+' data-row="num"'):ONE);
+    top=neg+(t.num.length?rowHTML(t.num,f,a+' data-row="num"',undefined,t.den.length>0):ONE);
     bot=t.den.length?rowHTML(t.den,f,a+' data-row="den"'):ONE;
   } else if(!sd.terms.some(t=>t.den.length)){
     top=sd.terms.map((t,i)=>opHTML(t,i)+`<span class="term ${t.pend?'pend':''} ${ch.has(t.id)?'charged':''}" data-tid="${t.id}">${rowHTML(t.num,f,`data-term="${i}"`)||ONE}</span>`).join('');
@@ -654,6 +663,7 @@ function grabLevels(h){
   const top=lv[lv.length-1], nf=t?t.num.length+t.den.length:0;
   if(t){ if(top.act==='factor'&&nf===1&&G.st[f].terms.length>1) top.term=true;
     else lv.push({act:'term',term:true,f,ti,els:[...$('#board').querySelectorAll(`[data-side="${f}"][data-term="${ti}"]:not([data-act])`)].filter(x=>!x.parentElement.closest(`[data-side="${f}"][data-term="${ti}"]:not([data-act])`))}); }
+  if(G.st[f].terms.length>1) lv.push({act:'side',f,els:[...$('#q'+f+'T').children,...$('#q'+f+'B').children].filter(x=>!x.classList.contains('ghostop')&&!(x.classList.contains('one')))});
   return lv;
 }
 function markSel(){ let b=$('#selbox'); if(!b){ b=document.createElement('div'); b.id='selbox'; $('#board').appendChild(b); }
@@ -662,10 +672,25 @@ function markSel(){ let b=$('#selbox'); if(!b){ b=document.createElement('div');
   Object.assign(b.style,{display:'block',left:((u.left-br.left)/S-pad)+'px',top:((u.top-br.top)/S-pad)+'px',width:(u.width/S+pad*2)+'px',height:(u.height/S+pad*2)+'px'});
   b.classList.remove('grow'); void b.offsetWidth; b.classList.add('grow'); }
 function endPress(){ if(!P) return; clearInterval(P.iv); removeEventListener('pointermove',pressMove); removeEventListener('pointerup',pressUp); removeEventListener('pointercancel',pressUp); P=null; markSel(); }
-function pressMove(e){ if(!P) return; if(Math.hypot(e.clientX-P.x,e.clientY-P.y)<7) return;
+function pressMove(e){ if(!P) return; if(Math.hypot(e.clientX-P.x,e.clientY-P.y)<7) return; if(P.lv[P.i].act==='side') return;
   const sel=P.lv[P.i], from=P.from; endPress(); startDrag(e,sel,from); }
-function pressUp(){ endPress(); }
+function pressUp(){ const side=P&&P.lv[P.i].act==='side'?P.lv[P.i]:null; endPress(); if(side) showBracketBtn(side); }
+// whole side selected and released: offer brackets to make it one term
+function showBracketBtn(sel){
+  P={lv:[sel],i:0,iv:0}; markSel(); P=null;
+  const b=$('#selbox'); let k=$('#brk'); if(!k){ k=document.createElement('button'); k.id='brk'; k.innerHTML='<span>(</span><span>)</span>'; $('#board').appendChild(k); }
+  k.dataset.f=sel.f; k.style.display='flex';
+  k.style.left=(parseFloat(b.style.left)+parseFloat(b.style.width)/2)+'px'; k.style.top=(parseFloat(b.style.top))+'px';
+}
+function hideBracketBtn(){ const k=$('#brk'); if(k) k.style.display='none'; const b=$('#selbox'); if(b) b.style.display='none'; }
+function doBracket(f,e){
+  hideBracketBtn(); const res=applyMove(G.st,{kind:'bracket',from:f}); if(!res.ok) return;
+  G.st=res.state; award(e.clientX,e.clientY); render(); sfx.good(G.combo);
+  document.querySelectorAll(`#q${f}T .grp>.paren`).forEach(p=>p.classList.add('snap'));
+}
 $('#board').addEventListener('pointerdown',e=>{
+  const k=e.target.closest('#brk'); if(k){ e.preventDefault(); if(!G.locked&&!G.copies) doBracket(k.dataset.f,e); return; }
+  hideBracketBtn();
   if(G.locked||D||P) return;
   const h=e.target.closest('[data-side]'); if(!h) return;
   e.preventDefault();
@@ -740,8 +765,6 @@ function factorMarkers(sel,from){
     const x=u?u.r+tile*.55:(all.l+all.r)/2, y=u?(u.t+u.b)/2:(z==='bot'?cy+tile*.95:cy-tile*.95);
     out.push(`<div class="mk" data-f="${to}" data-z="term" style="left:${x}px;top:${y}px"></div>`);
   });
-  const y=z==="bot"?cy+9+tile*1.8:cy-9-tile*1.8;
-  out.push(`<div class="mk" data-f="${to}" data-z="all" style="left:${(L+R)/2}px;top:${y}px"></div>`);
   $('#bars').insertAdjacentHTML('beforeend',out.join('')); return z;
 }
 function hideMarkers(){ document.querySelectorAll('.mk').forEach(x=>x.remove()); }
@@ -782,7 +805,7 @@ function onUp(e){
   if(D.act==='copy') return dropCopy(t,e);
   if(t.hop) return feedDisk(e);
   if(G.copies){ snapBack(); return; }
-  if(D.act==='term'){ snapBack(); return; }
+  if(D.act==='term'||D.act==='side'){ snapBack(); return; }
   if(t.same && D.act==='factor' && h.dataset.row){ const from=h.dataset.row==='num'?'top':'bot'; if(t.row!==from){ diskIdle(); wrong({msg:''},e); return; } }
   if(D.act==='ing'){ if(t.over){ diskIdle(); wrong({msg:''},e); } else snapBack(); return; }
   if(!t.over){ snapBack(); return; }
