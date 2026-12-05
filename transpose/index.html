@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1420">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,7 +14,7 @@
   --tile:clamp(40px, 11vw, 58px); --grid:1;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:#0f1420;color-scheme:dark;overscroll-behavior:none;touch-action:none}
+html{background:#0f1420;color-scheme:dark;overscroll-behavior:none;touch-action:pan-x pan-y pinch-zoom}
 html,body{margin:0;height:100%;height:100dvh;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 #stage{position:absolute;left:50%;top:var(--cy,50%);height:var(--sh,780px);transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center}
@@ -452,9 +452,8 @@ function fitStage(){
   if(typeof G!=='undefined' && G.st && G.path && document.getElementById('game').classList.contains('on')) prepLayout();
 }
 addEventListener('resize',fitStage); fitStage();
-// the game fits itself to the screen, so block pinch and double-tap zoom that would knock it off centre
-['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault(); },{passive:false});
+// pinch zoom in is allowed; once zoomed back out, snap the page back to its fitted, centred position
+if(window.visualViewport) visualViewport.addEventListener('resize',()=>{ if(visualViewport.scale<=1.02){ scrollTo(0,0); fitStage(); } });
 // ===== FX =====
 const cv=$('#fx'), cx=cv.getContext('2d'); let parts=[], bolts=[], fxOn=false;
 function sizeCv(){ const w=document.documentElement.clientWidth, h=document.documentElement.clientHeight; cv.style.width=w+"px"; cv.style.height=h+"px"; cv.width=w*devicePixelRatio; cv.height=h*devicePixelRatio; cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
