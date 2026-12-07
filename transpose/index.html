@@ -664,7 +664,7 @@ function grabLevels(h){
   const top=lv[lv.length-1], nf=t?t.num.length+t.den.length:0;
   const tEls=()=>{ const b=$('#board'); return [...b.querySelectorAll(`[data-side="${f}"][data-term="${ti}"]:not([data-act])`)].filter(x=>!x.parentElement.closest(`[data-side="${f}"][data-term="${ti}"]:not([data-act])`))
       .concat([...b.querySelectorAll(`#q${f}T [data-col="${ti}"], #q${f}B [data-col="${ti}"], .term[data-tid="${t.id}"]`)].filter(x=>x.offsetWidth)); };
-  if(t){ if(top.act==='factor'&&nf===1&&G.st[f].terms.length>1){ top.term=true; if(t.den.length) top.els=tEls(); }
+  if(t){ if(top.act==='factor'&&nf===1&&!t.den.length&&G.st[f].terms.length>1) top.term=true;
     else lv.push({act:'term',term:true,f,ti,els:tEls()}); }
   if(G.st[f].terms.length>1) lv.push({act:'side',f,els:[...$('#q'+f+'T').children,...$('#q'+f+'B').children].filter(x=>!x.classList.contains('ghostop')&&!(x.classList.contains('one')))});
   return lv;
