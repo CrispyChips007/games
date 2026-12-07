@@ -321,7 +321,7 @@ function normSum(terms){
     for(let k=0;k<terms.length;k++){ const t=terms[k];
       if(t.num.length===1&&t.num[0].g&&!t.num[0].keep&&!t.den.length){ const g=t.num[0].g; g.forEach(u=>u.sign*=t.sign); terms.splice(k,1,...g); ch=true; break; } } }
 }
-function normalize(sd){ normSum(sd.terms); return []; }
+function normalize(sd){ normSum(sd.terms); sd.terms.sort((a,b)=>b.sign-a.sign); return []; }
 function cloneTerm(t,sign){
   const c=clone(t); const re=x=>{ x.id=nid(); if(x.g) x.g.forEach(u=>{ u.id=nid(); u.num.forEach(re); u.den.forEach(re); }); };
   c.id=nid(); if(sign!==undefined) c.sign=sign; c.num.forEach(re); c.den.forEach(re); delete c.pend; return c;
@@ -662,8 +662,10 @@ function grabLevels(h){
   while(el){ lv.push({act:el.dataset.ing?'ing':'factor',els:[el],src:el,f,ti});
     const g=el.parentElement&&el.parentElement.closest('.grp'); el=g&&$('#board').contains(g)?g:null; }
   const top=lv[lv.length-1], nf=t?t.num.length+t.den.length:0;
-  if(t){ if(top.act==='factor'&&nf===1&&G.st[f].terms.length>1) top.term=true;
-    else lv.push({act:'term',term:true,f,ti,els:[...$('#board').querySelectorAll(`[data-side="${f}"][data-term="${ti}"]:not([data-act])`)].filter(x=>!x.parentElement.closest(`[data-side="${f}"][data-term="${ti}"]:not([data-act])`))}); }
+  const tEls=()=>{ const b=$('#board'); return [...b.querySelectorAll(`[data-side="${f}"][data-term="${ti}"]:not([data-act])`)].filter(x=>!x.parentElement.closest(`[data-side="${f}"][data-term="${ti}"]:not([data-act])`))
+      .concat([...b.querySelectorAll(`#q${f}T [data-col="${ti}"], #q${f}B [data-col="${ti}"], .term[data-tid="${t.id}"]`)].filter(x=>x.offsetWidth)); };
+  if(t){ if(top.act==='factor'&&nf===1&&G.st[f].terms.length>1){ top.term=true; if(t.den.length) top.els=tEls(); }
+    else lv.push({act:'term',term:true,f,ti,els:tEls()}); }
   if(G.st[f].terms.length>1) lv.push({act:'side',f,els:[...$('#q'+f+'T').children,...$('#q'+f+'B').children].filter(x=>!x.classList.contains('ghostop')&&!(x.classList.contains('one')))});
   return lv;
 }
