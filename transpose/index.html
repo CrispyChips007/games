@@ -363,7 +363,8 @@ function applyMove(st,mv){
   const loc=findFactor(S,mv.fid);
   if(!loc) return {ok:false,wrong:true};
   if(mv.toRow===(loc.row==='num'?'top':'bot')) return {ok:false,wrong:true};
-  if(D.terms.length>1) return {ok:false,wrong:true};
+  // a sum over a plain 1 shares one bar, so it can take a divisor; anything else needs brackets first
+  if(D.terms.length>1 && !(mv.toRow==='bot' && D.terms.every(t=>!t.den.length))) return {ok:false,wrong:true};
   const F=loc.t[loc.row].splice(loc.k,1)[0];
   asSingle(D)[mv.toRow==='top'?'num':'den'].push(F);
   normalize(S); normalize(D);
@@ -754,6 +755,7 @@ function factorMarkers(sel,from){
   const to=other(from), sd=G.st[to], src=G.st[from].terms[sel.ti];
   if(sd.terms.length<2||!src||G.st[from].terms.length!==1) return false;
   const inNum=src.num.some(F=>F.id===sel.src.dataset.fid), z=inNum?'bot':'top';
+  if(z==='bot'&&sd.terms.every(t=>!t.den.length)) return false;
   const b=$('#board'), tile=parseFloat(getComputedStyle(b).getPropertyValue('--tile')), br=b.getBoundingClientRect(), cy=b.offsetHeight/2, out=[];
   const bx=r=>({l:(r.left-br.left)/S,r:(r.left+r.width-br.left)/S,t:(r.top-br.top)/S,b:(r.top+r.height-br.top)/S});
   let L=1e9,R=-1e9;
